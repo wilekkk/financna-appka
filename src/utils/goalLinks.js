@@ -98,3 +98,19 @@ export function describeGoalEntries(entries, formatMoney) {
   const parts = entries.map(e => `${e.kind === 'withdrawal' ? 'výber z cieľa ' : ''}${e.goalName} ${formatMoney(e.amount)}`);
   return `Odoberie sa aj sporenie: ${parts.join(', ')}.`;
 }
+
+// Vklady a výbery z cieľov zo zatriedeného súboru (AI): op = { goalId, kind, amount, txUid, store, date }.
+// Každý záznam je prepojený s transakciou cez txUid, takže pri jej vymazaní sa odoberie aj z cieľa.
+export function applyGoalOps(savingsGoals, ops) {
+  if (!ops.length) return savingsGoals;
+  const entry = op => ({ id: Date.now() + Math.random(), store: op.store, date: op.date, amount: op.amount, txUid: op.txUid });
+  return savingsGoals.map(goal => {
+    const mine = ops.filter(op => op.goalId === goal.id);
+    if (!mine.length) return goal;
+    return {
+      ...goal,
+      allocations: [...(goal.allocations || []), ...mine.filter(op => op.kind === 'allocation').map(entry)],
+      withdrawals: [...(goal.withdrawals || []), ...mine.filter(op => op.kind === 'withdrawal').map(entry)],
+    };
+  });
+}

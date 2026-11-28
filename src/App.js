@@ -5,8 +5,9 @@ import { generateMonths, getYearRange, shiftMonth } from './utils/finance';
 import { DEFAULT_SUBCATEGORIES } from './constants';
 import { loadUserData, saveUserData, deleteOwnAccount, DataConflictError } from './utils/db';
 import { markActivity, clearActivity, isInactiveTooLong } from './utils/inactivity';
-import { withUids, migrateGoalLinks, removeGoalEntriesFor } from './utils/goalLinks';
+import { withUids, migrateGoalLinks, removeGoalEntriesFor, applyGoalOps } from './utils/goalLinks';
 import { buildExport, exportFileName, downloadJson } from './utils/exportData';
+import { normalizeName } from './utils/aiImport';
 import AuthScreen from './components/AuthScreen';
 import NewPasswordScreen from './components/NewPasswordScreen';
 import YearlyScreen from './components/YearlyScreen';
@@ -362,11 +363,18 @@ function App() {
     setSelectedSubcategory(subcategory);
   };
 
-  const handleComplete = (history, creditHistory) => {
+  // Zo súboru od AI: goalOps = vklady a výbery z cieľov (prepojené s transakciami cez uid),
+  // newCategories = nové podkategórie, ktoré používateľ potvrdil (rovnaký názov a typ sa nezopakuje).
+  const handleComplete = (history, creditHistory, { goalOps = [], newCategories = [] } = {}) => {
     setMonthsData(prev => ({
       ...prev,
       [selectedMonth.key]: { history: withUids(history), creditHistory: withUids(creditHistory) },
     }));
+    if (goalOps.length) setSavingsGoals(prev => applyGoalOps(prev, goalOps));
+    if (newCategories.length) {
+      setCustomCategories(prev => [...prev, ...newCategories.filter(c =>
+        !prev.some(p => p.type === c.type && normalizeName(p.name) === normalizeName(c.name)))]);
+    }
     setScreen('results');
   };
 
@@ -488,6 +496,8 @@ function App() {
         month={selectedMonth}
         existingHistory={existingData?.history || []}
         existingCreditHistory={existingData?.creditHistory || []}
+        customCategories={customCategories}
+        savingsGoals={savingsGoals}
         onComplete={handleComplete}
         onBack={() => setScreen(hasExisting ? 'results' : 'months')}
       />

@@ -1,9 +1,10 @@
-export function parseCSVRow(row) {
+// delimiter: väčšinou čiarka; súbor od AI alebo z Excelu môže mať bodkočiarku.
+export function parseCSVRow(row, delimiter = ',') {
   const result = [];
   let current = '', inQuotes = false;
   for (const ch of row) {
     if (ch === '"') { inQuotes = !inQuotes; }
-    else if (ch === ',' && !inQuotes) { result.push(current.trim().replace(/^"|"$/g, '')); current = ''; }
+    else if (ch === delimiter && !inQuotes) { result.push(current.trim().replace(/^"|"$/g, '')); current = ''; }
     else { current += ch; }
   }
   result.push(current.trim().replace(/^"|"$/g, ''));

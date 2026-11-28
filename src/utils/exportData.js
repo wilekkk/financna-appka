@@ -20,7 +20,12 @@ export function exportFileName(now = new Date()) {
 
 // Stiahne dáta ako súbor. Nič sa nikam neposiela, súbor vznikne priamo v prehliadači.
 export function downloadJson(fileName, data) {
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  downloadText(fileName, JSON.stringify(data, null, 2), 'application/json');
+}
+
+// Stiahne text ako súbor (napr. pokyny pre AI).
+export function downloadText(fileName, text, type = 'text/plain;charset=utf-8') {
+  const blob = new Blob([text], { type });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;

@@ -4,8 +4,18 @@ import UploadZone from './UploadZone';
 import SwipeCard from './SwipeCard';
 import SplitModal from './SplitModal';
 import { findNewTransactions } from '../utils/duplicates';
+import { withUids } from '../utils/goalLinks';
 
-export default function MonthSwipeScreen({ month, existingHistory = [], existingCreditHistory = [], onComplete, onBack }) {
+// Transakcia bez pomocného zatriedenia zo súboru od AI (to sa neukladá).
+const withoutAi = ({ _ai, ...transaction }) => transaction;
+
+// Záznam mesiaca. Podkategória zo súboru od AI sa zachová aj pri triedení potiahnutím.
+const makeEntry = (t, category, splits) => ({
+  transaction: withoutAi(t), category, splits,
+  ...(t._ai?.subcategory && { subcategory: t._ai.subcategory }),
+});
+
+export default function MonthSwipeScreen({ month, existingHistory = [], existingCreditHistory = [], customCategories, savingsGoals, onComplete, onBack }) {
   const [subScreen, setSubScreen]     = useState('upload');
   const [debitList, setDebitList]     = useState([]);
   const [creditHistory, setCreditHistory] = useState([]);
@@ -14,11 +24,14 @@ export default function MonthSwipeScreen({ month, existingHistory = [], existing
   const [showSplit, setShowSplit]     = useState(false);
   const [duplicateInfo, setDuplicateInfo] = useState(null); // { fresh, duplicates }: čaká na potvrdenie
   const historyRef = useRef([]);
+  const goalOpsRef = useRef([]); // vklady a výbery z cieľov zo súboru od AI, uložia sa spolu s mesiacom
+  const newCategoriesRef = useRef([]); // nové podkategórie zo súboru od AI, vytvoria sa spolu s mesiacom
   const year = month.key.slice(0, 4);
 
   // Po nahratí výpisu: transakcie, ktoré už v mesiaci sú, sa preskočia. Ak nejaké boli,
   // appka to najprv povie a pokračuje až po potvrdení.
-  const handleLoad = (transactions) => {
+  const handleLoad = (transactions, newCategories = []) => {
+    newCategoriesRef.current = newCategories;
     const existing = [...existingHistory, ...existingCreditHistory].map(h => h.transaction);
     const result = findNewTransactions(existing, transactions);
     if (result.duplicates > 0) {
@@ -29,19 +42,34 @@ export default function MonthSwipeScreen({ month, existingHistory = [], existing
     }
   };
 
+  // Výdavky zatriedené v súbore od AI sa uložia hneď, potiahnutím sa triedia len ostatné.
+  // Transakcia s cieľom dostane číslo (uid) už tu, aby naň mohol odkazovať vklad alebo výber.
   const startSorting = (transactions) => {
+    const goalOps = [];
+    const withGoal = (t, entry) => {
+      if (!t._ai?.goals?.length) return entry;
+      const [linked] = withUids([entry]);
+      t._ai.goals.forEach(op => goalOps.push({ ...op, txUid: linked.uid, store: linked.transaction.store, date: linked.transaction.date }));
+      return linked;
+    };
     const debits = transactions.filter(t => t.typ === 'debet');
+    const preclassified = debits.filter(t => t._ai?.category).map(t => withGoal(t, makeEntry(t, t._ai.category, t._ai.splits)));
+    const toSort = debits.filter(t => !t._ai?.category);
     const newCredits = transactions
       .filter(t => t.typ === 'kredit')
-      .map(t => ({ transaction: t, category: 'prijem', splits: null }));
+      .map(t => withGoal(t, makeEntry(t, 'prijem', null)));
 
-    historyRef.current = [];
-    setDebitList(debits);
+    // Vytvoria sa len nové podkategórie, ktoré naozaj použije niektorá transakcia (nie duplicita)
+    const usedIds = new Set(transactions.map(t => t._ai?.subcategory?.id).filter(Boolean));
+    newCategoriesRef.current = newCategoriesRef.current.filter(c => usedIds.has(c.id));
+    historyRef.current = preclassified;
+    goalOpsRef.current = goalOps;
+    setDebitList(toSort);
     setCreditHistory(newCredits);
     setIndex(0);
 
-    if (debits.length === 0) {
-      onComplete([...existingHistory], [...existingCreditHistory, ...newCredits]);
+    if (toSort.length === 0) {
+      onComplete([...existingHistory, ...preclassified], [...existingCreditHistory, ...newCredits], { goalOps, newCategories: newCategoriesRef.current });
     } else {
       setSubScreen('swiping');
     }
@@ -55,12 +83,12 @@ export default function MonthSwipeScreen({ month, existingHistory = [], existing
     const nextIndex = index + 1;
     setIndex(nextIndex);
     if (nextIndex >= debitList.length) {
-      onComplete([...existingHistory, ...newHistory], [...existingCreditHistory, ...creditHistory]);
+      onComplete([...existingHistory, ...newHistory], [...existingCreditHistory, ...creditHistory], { goalOps: goalOpsRef.current, newCategories: newCategoriesRef.current });
     }
   };
 
-  const handleSwipe        = dir => advance({ transaction: debitList[index], category: dir, splits: null });
-  const handleSplitConfirm = sp  => { setShowSplit(false); advance({ transaction: debitList[index], category: 'split', splits: sp }); };
+  const handleSwipe        = dir => advance(makeEntry(debitList[index], dir, null));
+  const handleSplitConfirm = sp  => { setShowSplit(false); advance(makeEntry(debitList[index], 'split', sp)); };
 
   if (subScreen === 'duplicates' && duplicateInfo) {
     const { fresh, duplicates } = duplicateInfo;
@@ -109,7 +137,7 @@ export default function MonthSwipeScreen({ month, existingHistory = [], existing
               : 'Po nahratí zatriedíš každý výdavok potiahnutím karty.'}
           </p>
         </section>
-        <UploadZone onLoad={handleLoad} />
+        <UploadZone onLoad={handleLoad} customCategories={customCategories} savingsGoals={savingsGoals} />
       </div>
     );
   }

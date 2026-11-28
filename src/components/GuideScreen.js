@@ -37,6 +37,9 @@ export default function GuideScreen({ onBack }) {
             <li>Hore = <strong style={{ color: CAT_MAP.savings.color }}>Savings</strong></li>
             <li>Dole = Rozdeliť medzi viac kategórií (napr. nákup v Tescu: časť jedlo, časť zábava)</li>
           </ul>
+          <h3 className="subsection-title">Rýchlejšie: zatriedenie cez AI</h3>
+          <p>Pri nahrávaní zvoľ <strong>Zatriedené cez AI</strong> a stiahni si pokyny. Sú v nich tvoje podkategórie a ciele sporenia. Vlož ich do AI (napr. ChatGPT alebo Claude) spolu s výpisom z akejkoľvek banky a súbor, ktorý ti AI vráti, nahraj do mesiaca. Zatriedené výdavky sa uložia rovno, potiahnutím dotriedíš len zvyšok. Pred uložením porovnaj súčty s výpisom z banky.</p>
+          <p>Výpis posielaš AI službe ty sám, appka ho nikam neposiela.</p>
         </section>
 
         <section className="section">
