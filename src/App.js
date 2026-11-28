@@ -9,6 +9,7 @@ import { withUids, migrateGoalLinks, removeGoalEntriesFor, applyGoalOps } from '
 import { buildExport, exportFileName, downloadJson } from './utils/exportData';
 import { normalizeName } from './utils/aiImport';
 import AuthScreen from './components/AuthScreen';
+import LandingScreen from './components/LandingScreen';
 import NewPasswordScreen from './components/NewPasswordScreen';
 import YearlyScreen from './components/YearlyScreen';
 import HomeScreen from './components/HomeScreen';
@@ -40,6 +41,9 @@ if (START_HASH.includes('access_token')) markActivity();
 
 function App() {
   const [user, setUser]                    = useState(undefined); // undefined = loading
+  // Pred prihlásením: null = úvodná stránka, 'login' / 'register' = prihlasovacia obrazovka.
+  // Odkaz z emailu s chybou ide rovno na prihlásenie.
+  const [authMode, setAuthMode]           = useState(LINK_ERROR ? 'login' : null);
   const [screen, setScreen]               = useState('yearly');
   const [selectedMonth, setSelectedMonth] = useState(null);
   const [monthsData, setMonthsData]       = useState({});
@@ -392,7 +396,15 @@ function App() {
   }
 
   if (!user) {
-    return <AuthScreen initialError={LINK_ERROR} initialInfo={logoutInfo} />;
+    // Po odhlásení s oznamom (nečinnosť, zmazaný účet) ide rovno na prihlásenie, inak úvodná stránka.
+    const openAuth = mode => { setAuthMode(mode); window.scrollTo(0, 0); };
+    if (!authMode && !logoutInfo) {
+      return <LandingScreen onLogin={() => openAuth('login')} onRegister={() => openAuth('register')} />;
+    }
+    return (
+      <AuthScreen initialError={LINK_ERROR} initialInfo={logoutInfo} initialMode={authMode || 'login'}
+                  onBack={() => { setAuthMode(null); setLogoutInfo(''); window.scrollTo(0, 0); }} />
+    );
   }
 
   if (settingNewPassword) {

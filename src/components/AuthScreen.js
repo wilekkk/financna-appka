@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ChevronLeft } from 'lucide-react';
 import { supabase } from '../supabaseClient';
 import { markActivity } from '../utils/inactivity';
 import PrivacyScreen from './PrivacyScreen';
@@ -7,8 +8,9 @@ const RESET_SENT = 'Ak k tomuto emailu existuje účet, poslali sme naň odkaz n
 
 // initialError: chyba z odkazu v emaili (napr. vypršaný odkaz), ktorú appka našla v adrese stránky.
 // initialInfo: oznam pri otvorení, napr. že ťa appka odhlásila po nečinnosti.
-export default function AuthScreen({ initialError = '', initialInfo = '' }) {
-  const [mode, setMode]       = useState('login'); // login | register | reset
+// initialMode: 'login' alebo 'register' (z úvodnej stránky), onBack: návrat na úvodnú stránku.
+export default function AuthScreen({ initialError = '', initialInfo = '', initialMode = 'login', onBack }) {
+  const [mode, setMode]       = useState(initialMode); // login | register | reset
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName]   = useState('');
   const [email, setEmail]     = useState('');
@@ -57,6 +59,9 @@ export default function AuthScreen({ initialError = '', initialInfo = '' }) {
   return (
     <div className="auth-screen">
       <div className="auth-card">
+        {onBack && (
+          <button type="button" className="auth-back" onClick={onBack}><ChevronLeft size={18} strokeWidth={1.75} />Späť</button>
+        )}
         <div>
           <h1 className="auth-title">Finančná appka</h1>
           <p className="auth-tagline">Príjmy, výdavky a sporenie na jednom mieste.</p>

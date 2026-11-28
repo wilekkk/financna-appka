@@ -1914,3 +1914,21 @@ select.goal-input {
 .upload-review-new label { display: flex; align-items: center; gap: 8px; min-height: 36px; color: var(--ink); cursor: pointer; }
 .upload-review-new input { width: 18px; height: 18px; accent-color: var(--accent); }
 .upload-review-muted { font-size: 12px; color: var(--ink-3); }
+
+/* Návrat z prihlásenia na úvodnú stránku */
+.auth-back {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  margin: -8vh 0 -12px -6px;
+  padding: 0 8px 0 2px;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font-family: var(--font);
+  font-size: 15px;
+  cursor: pointer;
+}
+.auth-back:hover { color: var(--ink); }

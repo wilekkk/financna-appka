@@ -23,7 +23,7 @@ jest.mock('lucide-react', () => new Proxy({}, { get: (_, name) => () => <i data-
 test('po kliknutí na odkaz z emailu nastaví nové heslo a pokračuje do appky', async () => {
   mockUpdateUser.mockResolvedValue({ error: null });
   render(<App />);
-  await screen.findByText('Prihlásiť sa', { selector: 'button[type="submit"]' });
+  await screen.findByText('Kam ti miznú peniaze?'); // neprihlásený vidí úvodnú stránku
 
   act(() => mockAuthListener('PASSWORD_RECOVERY', { user: { id: 'u1', email: 'jano@test.sk' } }));
   expect(await screen.findByText('Nastav nové heslo')).toBeTruthy();
