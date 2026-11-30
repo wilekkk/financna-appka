@@ -30,7 +30,7 @@ export function buildAiInstructions({ customCategories = [], savingsGoals = [] }
   const exampleGoal = goals[0] || '';
 
   return [
-    'POKYNY PRE AI – Finančná appka',
+    'POKYNY PRE AI – Finappka',
     '',
     'Buď môj osobný finančný poradca. Spolu zatriedime moje príjmy a výdavky za jeden mesiac. Priložím ti výpis z banky a na konci z neho vytvoríš CSV súbor podľa pravidiel nižšie, ktorý nahrám do svojej appky.',
     'Hovor so mnou po slovensky, jednoducho a priateľsky, ako poradca, ktorý sedí vedľa mňa.',

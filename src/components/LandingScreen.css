@@ -64,7 +64,7 @@
   white-space: nowrap;
 }
 .lp-brand--small { font-size: 15px; }
-.lp-mark { width: 18px; height: 18px; flex: none; }
+.lp-mark { width: 14px; height: 20px; flex: none; }
 .lp-nav-actions { display: flex; align-items: center; gap: 6px; }
 .lp-nav-link {
   border: 0;

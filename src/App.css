@@ -1932,3 +1932,7 @@ select.goal-input {
   cursor: pointer;
 }
 .auth-back:hover { color: var(--ink); }
+
+/* Logo pri nadpise na prihlasovacej obrazovke */
+.auth-title { display: flex; align-items: center; gap: 12px; }
+.auth-logo { width: 18px; height: 26px; flex: none; }

@@ -8,11 +8,11 @@ test('súbor obsahuje všetky dáta používateľa a čas exportu', () => {
     customCategories: [{ id: 'c1', name: 'Jedlo', type: 'expense' }],
   };
   const result = buildExport(data, new Date('2026-11-24T10:00:00Z'));
-  expect(result).toEqual({ app: 'Finančná appka', exportedAt: '2026-11-24T10:00:00.000Z', ...data });
+  expect(result).toEqual({ app: 'Finappka', exportedAt: '2026-11-24T10:00:00.000Z', ...data });
 });
 
 test('názov súboru obsahuje dnešný dátum', () => {
-  expect(exportFileName(new Date(2026, 0, 5))).toBe('financna-appka-data-2026-01-05.json');
+  expect(exportFileName(new Date(2026, 0, 5))).toBe('finappka-data-2026-01-05.json');
 });
 
 test('stiahnutie vytvorí súbor JSON s daným názvom', () => {

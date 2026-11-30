@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Play } from 'lucide-react';
 import { formatMoney, formatPercent } from '../utils/format';
 import PrivacyScreen from './PrivacyScreen';
+import LogoMark from './LogoMark';
 import './LandingScreen.css';
 
 // Úvodná stránka pred prihlásením: čo appka robí, ukážka triedenia výpisu, video a súkromie.
@@ -81,14 +82,6 @@ function SectionHead({ title, children, className = '' }) {
     </div>
   );
 }
-
-const Mark = () => (
-  <svg className="lp-mark" viewBox="0 0 18 18" aria-hidden="true">
-    <rect x="1" y="7" width="4" height="10" rx="1" fill="var(--cat-needs)" />
-    <rect x="7" y="3" width="4" height="14" rx="1" fill="var(--cat-wants)" />
-    <rect x="13" y="10" width="4" height="7" rx="1" fill="var(--cat-savings)" />
-  </svg>
-);
 
 const CATEGORY = {
   needs: { label: 'Needs', dx: 1, dy: 0 },
@@ -439,7 +432,7 @@ export default function LandingScreen({ onLogin, onRegister }) {
     <div className="lp">
       <header className={`lp-nav ${scrolled ? 'is-scrolled' : ''}`}>
         <div className="lp-wrap lp-nav-inner">
-          <span className="lp-brand"><Mark />Finančná appka</span>
+          <span className="lp-brand"><LogoMark className="lp-mark" />Finappka</span>
           <div className="lp-nav-actions">
             <button type="button" className="lp-nav-link" onClick={onLogin}>Prihlásiť sa</button>
             <button type="button" className="lp-btn lp-btn--primary lp-btn--small" onClick={onRegister}>Vytvoriť účet</button>
@@ -470,7 +463,7 @@ export default function LandingScreen({ onLogin, onRegister }) {
 
       <footer className="lp-footer">
         <div className="lp-wrap lp-footer-inner">
-          <span className="lp-brand lp-brand--small"><Mark />Finančná appka</span>
+          <span className="lp-brand lp-brand--small"><LogoMark className="lp-mark" />Finappka</span>
           <button type="button" className="lp-footer-link" onClick={openPrivacy}>Zásady ochrany súkromia</button>
           <span className="lp-footer-copy">© {new Date().getFullYear()}</span>
         </div>

@@ -3,7 +3,7 @@
 // Obsah súboru: všetko, čo appka o používateľovi ukladá.
 export function buildExport({ email, monthsData, savingsGoals, customCategories }, now = new Date()) {
   return {
-    app: 'Finančná appka',
+    app: 'Finappka',
     exportedAt: now.toISOString(),
     email: email ?? null,
     monthsData,
@@ -12,10 +12,10 @@ export function buildExport({ email, monthsData, savingsGoals, customCategories 
   };
 }
 
-// financna-appka-data-2026-11-24.json (dátum podľa miestneho času)
+// finappka-data-2026-11-24.json (dátum podľa miestneho času)
 export function exportFileName(now = new Date()) {
   const pad = n => String(n).padStart(2, '0');
-  return `financna-appka-data-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.json`;
+  return `finappka-data-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.json`;
 }
 
 // Stiahne dáta ako súbor. Nič sa nikam neposiela, súbor vznikne priamo v prehliadači.

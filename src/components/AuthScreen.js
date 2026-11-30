@@ -3,6 +3,7 @@ import { ChevronLeft } from 'lucide-react';
 import { supabase } from '../supabaseClient';
 import { markActivity } from '../utils/inactivity';
 import PrivacyScreen from './PrivacyScreen';
+import LogoMark from './LogoMark';
 
 const RESET_SENT = 'Ak k tomuto emailu existuje účet, poslali sme naň odkaz na nastavenie nového hesla. Skontroluj aj spam.';
 
@@ -63,7 +64,7 @@ export default function AuthScreen({ initialError = '', initialInfo = '', initia
           <button type="button" className="auth-back" onClick={onBack}><ChevronLeft size={18} strokeWidth={1.75} />Späť</button>
         )}
         <div>
-          <h1 className="auth-title">Finančná appka</h1>
+          <h1 className="auth-title"><LogoMark className="auth-logo" />Finappka</h1>
           <p className="auth-tagline">Príjmy, výdavky a sporenie na jednom mieste.</p>
         </div>
         {mode === 'reset' ? (
