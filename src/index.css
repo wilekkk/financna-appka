@@ -72,3 +72,18 @@ code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
 }
+
+/* Mobil: žiadne priblíženie dvojitým ťuknutím (priblíženie dvoma prstami ostáva kvôli prístupnosti) */
+html {
+  touch-action: manipulation;
+}
+
+/* Mobil: iPhone priblíži stránku pri ťuknutí do poľa s písmom menším ako 16 px, preto majú polia 16 px */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+  .bubble-input { width: 58px !important; }
+}
