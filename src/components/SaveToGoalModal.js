@@ -1,6 +1,8 @@
 import { TriangleAlert } from 'lucide-react';
 import { formatMoney } from '../utils/format';
+import { parseMoneyInput, isInvalidMoney, MONEY_INPUT_PROPS } from '../utils/moneyInput';
 import { useState, useRef } from 'react';
+import Dialog from './Dialog';
 
 export default function SaveToGoalModal({ transaction, savingsAmount, goals: allGoals, onConfirm, onCancel, onAddGoal }) {
   const goals = allGoals.filter(g => !g.archived);
@@ -25,7 +27,7 @@ export default function SaveToGoalModal({ transaction, savingsAmount, goals: all
 
   const handleAddNewGoal = () => {
     if (!newName.trim()) return;
-    const parsed = parseFloat(newTarget.replace(',', '.'));
+    const parsed = parseMoneyInput(newTarget);
     onAddGoal({ name: newName.trim(), targetAmount: parsed > 0 ? parsed : null });
     setNewName('');
     setNewTarget('');
@@ -34,7 +36,7 @@ export default function SaveToGoalModal({ transaction, savingsAmount, goals: all
 
   const totalAllocated = goals
     .filter(g => selections[g.id]?.selected)
-    .reduce((s, g) => s + (parseFloat(selections[g.id].amount) || 0), 0);
+    .reduce((s, g) => s + (parseMoneyInput(selections[g.id].amount) || 0), 0);
   const remaining = savingsAmount - totalAllocated;
 
   const toggle = id => setSelections(p => ({ ...p, [id]: { ...p[id], selected: !p[id].selected } }));
@@ -43,16 +45,18 @@ export default function SaveToGoalModal({ transaction, savingsAmount, goals: all
   const handleConfirm = () => {
     const allocs = goals
       .filter(g => selections[g.id]?.selected)
-      .map(g => ({ goalId: g.id, amount: parseFloat(selections[g.id].amount) || 0 }))
+      .map(g => ({ goalId: g.id, amount: parseMoneyInput(selections[g.id].amount) || 0 }))
       .filter(a => a.amount > 0);
     onConfirm(allocs, { store: transaction.store, date: transaction.date });
   };
 
   const hasAny = goals.some(g => selections[g.id]?.selected);
+  // Napísaná suma, ktorá sa nedá prečítať: radšej upozorniť, než ju potichu brať ako 0
+  const hasInvalid = goals.some(g => selections[g.id]?.selected && isInvalidMoney(selections[g.id].amount));
 
   return (
     <div className="split-overlay" onClick={e => e.target === e.currentTarget && onCancel()}>
-      <div className="split-sheet">
+      <Dialog className="split-sheet" onClose={onCancel} label={`Priradiť k cieľu: ${transaction.store}`}>
         <div className="split-handle" />
         <div className="split-tx-info">
           <span className="split-tx-store">{transaction.store}</span>
@@ -78,8 +82,8 @@ export default function SaveToGoalModal({ transaction, savingsAmount, goals: all
                 </label>
                 {sel.selected && (
                   <div className="goal-amount-row stg-amount-row">
-                    <input className="goal-input" type="number" step="0.01" placeholder="Suma"
-                      value={sel.amount} onChange={e => setAmt(g.id, e.target.value)} autoFocus />
+                    <input className={`goal-input${isInvalidMoney(sel.amount) ? ' goal-input--error' : ''}`} {...MONEY_INPUT_PROPS} placeholder="Suma"
+                      aria-label={`Suma pre ${g.name}`} value={sel.amount} onChange={e => setAmt(g.id, e.target.value)} autoFocus />
                     <span className="goal-eur">€</span>
                   </div>
                 )}
@@ -93,7 +97,7 @@ export default function SaveToGoalModal({ transaction, savingsAmount, goals: all
                 value={newName} onChange={e => setNewName(e.target.value)}
                 onKeyDown={e => e.key === 'Enter' && handleAddNewGoal()} autoFocus />
               <div className="goal-amount-row">
-                <input className="goal-input" type="number" step="0.01" placeholder="Cieľová suma (voliteľné)"
+                <input className="goal-input" {...MONEY_INPUT_PROPS} placeholder="Cieľová suma (voliteľné)"
                   value={newTarget} onChange={e => setNewTarget(e.target.value)}
                   onKeyDown={e => e.key === 'Enter' && handleAddNewGoal()} />
                 <span className="goal-eur">€</span>
@@ -108,6 +112,12 @@ export default function SaveToGoalModal({ transaction, savingsAmount, goals: all
           )}
         </div>
 
+        {hasInvalid && (
+          <div className="split-remaining">
+            <TriangleAlert size={14} className="inline-icon" />Skontroluj sumu, napríklad 12,50.
+          </div>
+        )}
+
         {remaining < -0.005 && (
           <div className="split-remaining">
             <TriangleAlert size={14} className="inline-icon" />Presah o <strong>{formatMoney(Math.abs(remaining))}</strong> nad dostupné sporenie
@@ -116,11 +126,11 @@ export default function SaveToGoalModal({ transaction, savingsAmount, goals: all
 
         <div className="split-actions">
           <button className="split-cancel-btn" onClick={onCancel}>Zrušiť</button>
-          <button className="split-confirm-btn" disabled={!hasAny || remaining < -0.005} onClick={handleConfirm}>
+          <button className="split-confirm-btn" disabled={!hasAny || hasInvalid || remaining < -0.005} onClick={handleConfirm}>
             Priradiť
           </button>
         </div>
-      </div>
+      </Dialog>
     </div>
   );
 }

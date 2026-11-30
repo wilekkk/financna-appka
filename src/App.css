@@ -1936,3 +1936,15 @@ select.goal-input {
 /* Logo pri nadpise na prihlasovacej obrazovke */
 .auth-title { display: flex; align-items: center; gap: 12px; }
 .auth-logo { width: 18px; height: 26px; flex: none; }
+
+/* Obrazovka pri nečakanej chybe (ErrorBoundary) */
+.crash-screen { min-height: 100dvh; display: flex; justify-content: center; padding: 0 20px; background: var(--canvas); font-family: var(--font); color: var(--ink); }
+.crash-card { width: 100%; max-width: 420px; margin-top: 14vh; display: flex; flex-direction: column; align-items: flex-start; }
+.crash-logo { width: 20px; height: 28px; }
+.crash-title { margin: 24px 0 0; font-size: 26px; font-weight: 600; letter-spacing: -0.5px; }
+.crash-text { margin: 10px 0 0; color: var(--ink-2); font-size: 15px; line-height: 1.5; }
+.crash-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.crash-note { margin: 14px 0 0; color: var(--ink-2); font-size: 14px; }
+.crash-details { margin-top: 28px; width: 100%; color: var(--ink-3); font-size: 13px; }
+.crash-details summary { cursor: pointer; }
+.crash-details pre { margin: 10px 0 0; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius-s); white-space: pre-wrap; word-break: break-word; font-size: 12px; user-select: all; }

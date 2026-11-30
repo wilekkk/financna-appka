@@ -12,6 +12,7 @@
 // - info: súhrn na kontrolu (súčty, koľko je zatriedených…), warnings: čo appka nepoužila a prečo
 import { parseCSVRow, parseAmount, CsvFormatError } from './csv';
 import { formatMoney } from './format';
+import { splitAmount } from './finance';
 
 // Porovnávanie bez diakritiky a veľkých písmen: "Bývanie" = "byvanie"
 export const normalizeName = value => String(value ?? '')
@@ -188,7 +189,7 @@ export function parseAiCsv(text, { customCategories = [], savingsGoals = [] } = 
       if (!multi && !Number.isFinite(parts[0].amount) && get('suma_ciel')) parts[0].amount = Math.abs(parseAmount(get('suma_ciel')));
       const limit = typ === 'kredit' ? abs
         : category === 'savings' ? abs
-        : category === 'split' ? round2(abs * splits.savings / 100) : 0;
+        : category === 'split' ? splitAmount(abs, splits).savings : 0;
       const known = parts.filter(part => {
         part.goal = findGoal(part.name);
         if (!part.goal) problems.unknownGoal.add(part.name);

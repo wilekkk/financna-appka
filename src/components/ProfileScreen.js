@@ -1,6 +1,7 @@
 import { ChevronLeft, LogOut, Download, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { supabase } from '../supabaseClient';
+import Dialog from './Dialog';
 
 export default function ProfileScreen({ user, onBack, onLogout, onExportData, onDeleteAccount }) {
   const [firstName, setFirstName] = useState(user.user_metadata?.first_name ?? '');
@@ -92,7 +93,7 @@ export default function ProfileScreen({ user, onBack, onLogout, onExportData, on
 
       {showDelete && (
         <div className="confirm-overlay" onClick={deleting ? undefined : closeDelete}>
-          <div className="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="delete-account-title" onClick={e => e.stopPropagation()}>
+          <Dialog className="confirm-modal" onClick={e => e.stopPropagation()} onClose={deleting ? undefined : closeDelete} labelledBy="delete-account-title">
             <h3 className="confirm-modal-title" id="delete-account-title">Zmazať účet natrvalo?</h3>
             <p className="confirm-modal-text">Vymažú sa všetky tvoje transakcie, ciele sporenia a kategórie aj samotný účet. Nedá sa to vrátiť.</p>
             <p className="confirm-modal-text">Ak si chceš dáta ponechať, najprv si ich stiahni cez „Stiahnuť moje dáta“.</p>
@@ -105,7 +106,7 @@ export default function ProfileScreen({ user, onBack, onLogout, onExportData, on
                 {deleting ? 'Mažem…' : 'Zmazať natrvalo'}
               </button>
             </div>
-          </div>
+          </Dialog>
         </div>
       )}
 

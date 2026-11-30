@@ -5,6 +5,7 @@ import SwipeCard from './SwipeCard';
 import SplitModal from './SplitModal';
 import { findNewTransactions } from '../utils/duplicates';
 import { withUids } from '../utils/goalLinks';
+import { loadSortingDraft, saveSortingDraft, clearSortingDraft } from '../utils/sortingDraft';
 
 // Transakcia bez pomocného zatriedenia zo súboru od AI (to sa neukladá).
 const withoutAi = ({ _ai, ...transaction }) => transaction;
@@ -15,8 +16,10 @@ const makeEntry = (t, category, splits) => ({
   ...(t._ai?.subcategory && { subcategory: t._ai.subcategory }),
 });
 
-export default function MonthSwipeScreen({ month, existingHistory = [], existingCreditHistory = [], customCategories, savingsGoals, onComplete, onBack }) {
-  const [subScreen, setSubScreen]     = useState('upload');
+// draftKey: kde sa v prehliadači ukladá rozpracované triedenie tohto mesiaca (bez neho sa neukladá).
+export default function MonthSwipeScreen({ month, existingHistory = [], existingCreditHistory = [], customCategories, savingsGoals, onComplete, onBack, draftKey }) {
+  const [draft, setDraft]             = useState(() => loadSortingDraft(draftKey)); // rozpracované triedenie z minula
+  const [subScreen, setSubScreen]     = useState(draft ? 'resume' : 'upload');
   const [debitList, setDebitList]     = useState([]);
   const [creditHistory, setCreditHistory] = useState([]);
   const [index, setIndex]             = useState(0);
@@ -69,10 +72,30 @@ export default function MonthSwipeScreen({ month, existingHistory = [], existing
     setIndex(0);
 
     if (toSort.length === 0) {
+      clearSortingDraft(draftKey);
       onComplete([...existingHistory, ...preclassified], [...existingCreditHistory, ...newCredits], { goalOps, newCategories: newCategoriesRef.current });
     } else {
+      saveSortingDraft(draftKey, { debitList: toSort, creditHistory: newCredits, index: 0, history: preclassified, goalOps, newCategories: newCategoriesRef.current });
       setSubScreen('swiping');
     }
+  };
+
+  // Pokračovanie v triedení z minula: všetko sa obnoví presne tam, kde sa skončilo.
+  const resumeDraft = () => {
+    historyRef.current = draft.history;
+    goalOpsRef.current = draft.goalOps;
+    newCategoriesRef.current = draft.newCategories;
+    setDebitList(draft.debitList);
+    setCreditHistory(draft.creditHistory);
+    setIndex(draft.index);
+    setDraft(null);
+    setSubScreen('swiping');
+  };
+
+  const discardDraft = () => {
+    clearSortingDraft(draftKey);
+    setDraft(null);
+    setSubScreen('upload');
   };
 
   const advance = (entry) => {
@@ -83,7 +106,10 @@ export default function MonthSwipeScreen({ month, existingHistory = [], existing
     const nextIndex = index + 1;
     setIndex(nextIndex);
     if (nextIndex >= debitList.length) {
+      clearSortingDraft(draftKey);
       onComplete([...existingHistory, ...newHistory], [...existingCreditHistory, ...creditHistory], { goalOps: goalOpsRef.current, newCategories: newCategoriesRef.current });
+    } else {
+      saveSortingDraft(draftKey, { debitList, creditHistory, index: nextIndex, history: newHistory, goalOps: goalOpsRef.current, newCategories: newCategoriesRef.current });
     }
   };
 
@@ -115,6 +141,30 @@ export default function MonthSwipeScreen({ month, existingHistory = [], existing
             {fresh.length > 0
               ? <button type="button" className="primary-action-btn" onClick={() => startSorting(fresh)}>Pokračovať</button>
               : <button type="button" className="primary-action-btn" onClick={onBack}>Späť</button>}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (subScreen === 'resume' && draft) {
+    const total = draft.debitList.length;
+    const savedAt = new Date(draft.savedAt).toLocaleString('sk-SK', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
+    return (
+      <div className="yearly-screen detail-screen">
+        <header className="detail-header">
+          <button className="icon-btn icon-btn--start" onClick={onBack} aria-label="Späť"><ChevronLeft size={22} strokeWidth={1.75} /></button>
+          <h1 className="screen-title">{month.label} {year}</h1>
+          <span />
+        </header>
+        <div className="upload-review" role="status">
+          <p className="upload-review-title">Máš rozpracované triedenie</p>
+          <p className="upload-review-text">
+            Roztriedené {draft.index} z {total} výdavkov, naposledy {savedAt}. Môžeš pokračovať tam, kde si skončil.
+          </p>
+          <div className="dialog-actions">
+            <button type="button" className="dialog-cancel-btn" onClick={discardDraft}>Začať odznova</button>
+            <button type="button" className="primary-action-btn" onClick={resumeDraft}>Pokračovať v triedení</button>
           </div>
         </div>
       </div>

@@ -8,6 +8,7 @@ import { formatMoney, formatPercent } from '../utils/format';
 import Money from './Money';
 import AddTransactionModal from './AddTransactionModal';
 import { linkedGoalEntries, removeGoalEntriesFor, describeGoalEntries } from '../utils/goalLinks';
+import Dialog from './Dialog';
 
 export default function ResultsScreen({ month, history, creditHistory, savingsGoals, customCategories, selectedSubcategory, onSelectSubcategory, onClearSubcategory, onUpdateHistory, onUpdateCreditHistory, onUpdateGoal, onAddGoal, onAddMore, onReset, onBack, onPrevMonth, onNextMonth }) {
   const [tab, setTab]                         = useState('table');
@@ -226,30 +227,30 @@ export default function ResultsScreen({ month, history, creditHistory, savingsGo
 
       {showEditConfirm && (
         <div className="confirm-overlay" onClick={() => setShowEditConfirm(false)}>
-          <div className="confirm-modal" onClick={e => e.stopPropagation()}>
+          <Dialog className="confirm-modal" onClick={e => e.stopPropagation()} onClose={() => setShowEditConfirm(false)} labelledBy="edit-mode-title">
             <div className="confirm-modal-icon"><SlidersHorizontal size={28} strokeWidth={1.5} /></div>
-            <h3 className="confirm-modal-title">Prepnúť do editačného módu?</h3>
+            <h3 className="confirm-modal-title" id="edit-mode-title">Prepnúť do editačného módu?</h3>
             <p className="confirm-modal-text">Editačný mód je určený skúsenejším používateľom. Môžete meniť sumy, kategórie aj mazať transakcie.</p>
             <div className="confirm-modal-actions">
               <button className="confirm-modal-cancel" onClick={() => setShowEditConfirm(false)}>Zrušiť</button>
               <button className="confirm-modal-ok" onClick={() => { setEditMode(true); setShowEditConfirm(false); }}>Prepnúť</button>
             </div>
-          </div>
+          </Dialog>
         </div>
       )}
 
       {showResetConfirm && (
         <div className="confirm-overlay" onClick={() => setShowResetConfirm(false)}>
-          <div className="confirm-modal" onClick={e => e.stopPropagation()}>
+          <Dialog className="confirm-modal" onClick={e => e.stopPropagation()} onClose={() => setShowResetConfirm(false)} labelledBy="reset-month-title">
             <div className="confirm-modal-icon"><RotateCcw size={28} strokeWidth={1.5} /></div>
-            <h3 className="confirm-modal-title">Resetovať mesiac?</h3>
+            <h3 className="confirm-modal-title" id="reset-month-title">Resetovať mesiac?</h3>
             <p className="confirm-modal-text">Vymažú sa všetky transakcie za {month.label}. Budete môcť nahrať výpis znovu.</p>
             {resetGoalNote && <p className="confirm-modal-text">{resetGoalNote}</p>}
             <div className="confirm-modal-actions">
               <button className="confirm-modal-cancel" onClick={() => setShowResetConfirm(false)}>Zrušiť</button>
               <button className="confirm-modal-ok" style={{ background: 'var(--negative)' }} onClick={() => { setShowResetConfirm(false); onReset(); }}>Vymazať</button>
             </div>
-          </div>
+          </Dialog>
         </div>
       )}
       {showAddTransaction && (

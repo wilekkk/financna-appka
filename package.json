@@ -25,6 +25,16 @@
     "extends": [
       "react-app",
       "react-app/jest"
+    ],
+    "overrides": [
+      {
+        "files": [
+          "**/*.test.js"
+        ],
+        "rules": {
+          "testing-library/no-node-access": "off"
+        }
+      }
     ]
   },
   "browserslist": {

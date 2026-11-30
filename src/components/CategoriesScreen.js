@@ -1,5 +1,6 @@
 import { ChevronLeft, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import Dialog from './Dialog';
 
 export default function CategoriesScreen({ customCategories, onAddCategory, onDeleteCategory, onBack }) {
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -55,8 +56,9 @@ export default function CategoriesScreen({ customCategories, onAddCategory, onDe
 
       {dialogOpen && (
         <div className="modal-backdrop" role="presentation">
-          <form className="category-dialog" onSubmit={handleSubmit}>
-            <h2>Pridať podkategóriu</h2>
+          <Dialog as="form" className="category-dialog" onSubmit={handleSubmit}
+                  onClose={() => { setDialogOpen(false); setType(null); }} labelledBy="add-category-title">
+            <h2 id="add-category-title">Pridať podkategóriu</h2>
             <p className="dialog-label">Typ</p>
             <div className="category-type-options">
               <button
@@ -92,13 +94,13 @@ export default function CategoriesScreen({ customCategories, onAddCategory, onDe
               <button type="button" className="dialog-cancel-btn" onClick={() => { setDialogOpen(false); setType(null); }}>Zrušiť</button>
               {type && <button type="submit" className="primary-action-btn">Pridať</button>}
             </div>
-          </form>
+          </Dialog>
         </div>
       )}
 
       {categoryToDelete && (
         <div className="modal-backdrop" role="presentation">
-          <div className="category-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-category-title">
+          <Dialog className="category-dialog" onClose={() => setCategoryToDelete(null)} labelledBy="delete-category-title">
             <h2 id="delete-category-title">Vymazať podkategóriu?</h2>
             <p className="category-delete-text">
               Naozaj chceš vymazať podkategóriu „{categoryToDelete.name}“?
@@ -116,7 +118,7 @@ export default function CategoriesScreen({ customCategories, onAddCategory, onDe
                 Vymazať
               </button>
             </div>
-          </div>
+          </Dialog>
         </div>
       )}
     </div>

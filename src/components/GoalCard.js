@@ -2,9 +2,14 @@ import { ChevronDown, ArrowLeftRight, Pencil, Check, Trash2, RotateCcw } from 'l
 import { formatMoney, formatPercent } from '../utils/format';
 import { useState } from 'react';
 
-const sortKey = m => {
+export const sortKey = m => {
   if (m.initial) return -1;
-  if (m.transfer) return Number(String(new Date(m.id).toISOString().slice(0, 10)).replace(/-/g, ''));
+  if (m.transfer) {
+    // Presun nemá dátum, len čas vytvorenia (id). Deň sa ráta v miestnom čase, nie v UTC,
+    // inak by sa presun spravený po polnoci zoradil do predchádzajúceho dňa.
+    const d = new Date(m.id);
+    return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+  }
   const [d, mo, y] = (m.date || '').split('.');
   return y ? Number(y + mo.padStart(2, '0') + d.padStart(2, '0')) : 0;
 };

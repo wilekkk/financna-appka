@@ -1,5 +1,5 @@
 // Test celej aplikácie: prejde hlavné obrazovky a akcie s ukážkovými dátami (bez Supabase).
-import { render, screen, fireEvent, waitFor, within, act } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import App from './App';
 import { generateMonths } from './utils/finance';
 import { DEFAULT_SUBCATEGORIES } from './constants';

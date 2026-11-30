@@ -1,5 +1,7 @@
 import { CAT_MAP } from '../constants';
 import { useState } from 'react';
+import { parseMoneyInput, MONEY_INPUT_PROPS } from '../utils/moneyInput';
+import Dialog from './Dialog';
 
 // Accepts d.m.yyyy or dd.mm.yyyy and returns dd.mm.yyyy, or null for an invalid date.
 const normalizeDate = str => {
@@ -21,7 +23,7 @@ export default function AddTransactionModal({ onConfirm, onCancel }) {
 
   const submit = event => {
     event.preventDefault();
-    const parsedAmount = parseFloat(amount.replace(',', '.'));
+    const parsedAmount = parseMoneyInput(amount);
     if (!store.trim()) {
       setError('Zadaj názov transakcie.');
       return;
@@ -54,8 +56,9 @@ export default function AddTransactionModal({ onConfirm, onCancel }) {
 
   return (
     <div className="modal-backdrop" onClick={onCancel}>
-      <form className="add-transaction-dialog" onSubmit={submit} onClick={event => event.stopPropagation()}>
-        <h2>Pridať transakciu</h2>
+      <Dialog as="form" className="add-transaction-dialog" onSubmit={submit} onClick={event => event.stopPropagation()}
+              onClose={onCancel} labelledBy="add-transaction-title">
+        <h2 id="add-transaction-title">Pridať transakciu</h2>
         <div className="add-transaction-type">
           <button type="button" className={`category-type-btn${type === 'income' ? ' category-type-btn--active' : ''}`} onClick={() => setType('income')}>
             Príjmová
@@ -67,7 +70,7 @@ export default function AddTransactionModal({ onConfirm, onCancel }) {
         <label className="dialog-label" htmlFor="manual-store">Názov</label>
         <input id="manual-store" className="dialog-input" value={store} onChange={event => setStore(event.target.value)} placeholder="Napr. Jožko alebo Lidl" autoFocus />
         <label className="dialog-label" htmlFor="manual-amount">Suma (€)</label>
-        <input id="manual-amount" className="dialog-input" type="number" min="0.01" step="0.01" value={amount} onChange={event => setAmount(event.target.value)} placeholder="0,00" />
+        <input id="manual-amount" className="dialog-input" {...MONEY_INPUT_PROPS} value={amount} onChange={event => setAmount(event.target.value)} placeholder="0,00" />
         {type === 'expense' && (
           <>
             <span className="dialog-label">Kategória</span>
@@ -88,7 +91,7 @@ export default function AddTransactionModal({ onConfirm, onCancel }) {
           <button type="button" className="dialog-cancel-btn" onClick={onCancel}>Zrušiť</button>
           <button type="submit" className="primary-action-btn">Pridať</button>
         </div>
-      </form>
+      </Dialog>
     </div>
   );
 }

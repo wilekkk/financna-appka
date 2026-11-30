@@ -14,6 +14,7 @@ import NewPasswordScreen from './components/NewPasswordScreen';
 import YearlyScreen from './components/YearlyScreen';
 import HomeScreen from './components/HomeScreen';
 import MonthSwipeScreen from './components/MonthSwipeScreen';
+import { sortingDraftKey, clearAllSortingDrafts } from './utils/sortingDraft';
 import ResultsScreen from './components/ResultsScreen';
 import SettingsScreen from './components/SettingsScreen';
 import ProfileScreen from './components/ProfileScreen';
@@ -21,6 +22,7 @@ import CategoriesScreen from './components/CategoriesScreen';
 import GuideScreen from './components/GuideScreen';
 import PrivacyScreen from './components/PrivacyScreen';
 import BottomNav from './components/BottomNav';
+import Dialog from './components/Dialog';
 
 // Ktorá položka spodného menu svieti na ktorej obrazovke. Obrazovky bez položky menu nemajú.
 const NAV_FOR_SCREEN = {
@@ -194,6 +196,8 @@ function App() {
   // Load data after login
   useEffect(() => {
     if (!user) {
+      // Po odhlásení (nie počas načítania, vtedy je user undefined) zmaže aj rozpracované triedenia v prehliadači
+      if (user === null) clearAllSortingDrafts();
       if (dataLoadedForUser.current || loadedUserId) clearDataFromMemory();
       return;
     }
@@ -444,14 +448,14 @@ function App() {
       )}
       {confirmUnsavedLogout && (
         <div className="confirm-overlay" onClick={() => setConfirmUnsavedLogout(false)}>
-          <div className="confirm-modal" role="dialog" aria-modal="true" onClick={e => e.stopPropagation()}>
-            <h3 className="confirm-modal-title">Zmeny nie sú uložené</h3>
+          <Dialog className="confirm-modal" onClick={e => e.stopPropagation()} onClose={() => setConfirmUnsavedLogout(false)} labelledBy="unsaved-logout-title">
+            <h3 className="confirm-modal-title" id="unsaved-logout-title">Zmeny nie sú uložené</h3>
             <p className="confirm-modal-text">Posledné zmeny sa nepodarilo uložiť. Ak sa teraz odhlásiš, stratia sa.</p>
             <div className="confirm-modal-actions">
               <button className="confirm-modal-cancel" onClick={() => setConfirmUnsavedLogout(false)}>Zostať</button>
               <button className="confirm-modal-ok" style={{ background: 'var(--negative)' }} onClick={() => logout({ force: true })}>Odhlásiť aj tak</button>
             </div>
-          </div>
+          </Dialog>
         </div>
       )}
     </>
@@ -512,6 +516,7 @@ function App() {
         savingsGoals={savingsGoals}
         onComplete={handleComplete}
         onBack={() => setScreen(hasExisting ? 'results' : 'months')}
+        draftKey={sortingDraftKey(user.id, selectedMonth.key)}
       />
       </>
     );

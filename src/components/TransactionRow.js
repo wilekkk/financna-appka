@@ -1,21 +1,16 @@
 import { X, TriangleAlert, Target, Undo2 } from 'lucide-react';
 import { useState } from 'react';
 import { CATS } from '../constants';
-import { getRemainingAmount } from '../utils/finance';
+import { getRemainingAmount, splitAmount } from '../utils/finance';
 import { formatMoney, formatNumber, formatPercent } from '../utils/format';
 import SaveToGoalModal from './SaveToGoalModal';
 import WithdrawFromGoalModal from './WithdrawFromGoalModal';
+import { parseMoneyInput, toMoneyInput, MONEY_INPUT_PROPS } from '../utils/moneyInput';
 import { isLinkedTo, linkedGoalEntries, describeGoalEntries } from '../utils/goalLinks';
 
 function getBubbleAmounts(item) {
   const abs = getRemainingAmount(item);
-  if (item.category === 'split') {
-    return {
-      needs:   (abs * (item.splits.needs   || 0)) / 100,
-      wants:   (abs * (item.splits.wants   || 0)) / 100,
-      savings: (abs * (item.splits.savings || 0)) / 100,
-    };
-  }
+  if (item.category === 'split') return splitAmount(abs, item.splits);
   return {
     needs:   item.category === 'needs'   ? abs : 0,
     wants:   item.category === 'wants'   ? abs : 0,
@@ -27,13 +22,18 @@ function EditableBubble({ value, color, onChange }) {
   const [editing, setEditing] = useState(false);
   const [input, setInput]     = useState('');
 
-  const start   = e => { e.stopPropagation(); setInput(value.toFixed(2)); setEditing(true); };
-  const confirm = () => { onChange(Math.max(0, parseFloat(input.replace(',', '.')) || 0)); setEditing(false); };
+  const start   = e => { e.stopPropagation(); setInput(toMoneyInput(value)); setEditing(true); };
+  // Prázdne pole znamená 0, nečitateľná suma nechá pôvodnú hodnotu
+  const confirm = () => {
+    const parsed = input.trim() ? parseMoneyInput(input) : 0;
+    if (Number.isFinite(parsed)) onChange(parsed);
+    setEditing(false);
+  };
 
   if (editing) {
     return (
       <span className="bubble-editing" style={{ '--tag-color': color }}>
-        <input className="bubble-input" type="number" step="0.01" value={input}
+        <input className="bubble-input" {...MONEY_INPUT_PROPS} aria-label="Suma" value={input}
           onChange={e => setInput(e.target.value)}
           onBlur={confirm}
           onKeyDown={e => { if (e.key === 'Enter') confirm(); if (e.key === 'Escape') setEditing(false); }}
@@ -179,14 +179,14 @@ export default function TransactionRow({ item, showDate, editMode, savingsGoals,
           <span className="amount-editing" style={{ color: amountColor }}>
             <input
               className="amount-input"
-              type="number" step="0.01"
+              {...MONEY_INPUT_PROPS} aria-label="Suma transakcie"
               value={amountInput}
               onChange={e => setAmountInput(e.target.value)}
               onBlur={() => {
                 // Prázdne pole, nula alebo nezmysel: suma ostane pôvodná (inak by transakcia zmizla).
                 // Transakcia sa maže len tlačidlom na mazanie, ktoré sa najprv opýta.
-                const val = parseFloat(amountInput.replace(',', '.'));
-                if (Number.isFinite(val) && val > 0) onUpdateAmount(item._type, item._idx, Math.round(val * 100) / 100);
+                const val = parseMoneyInput(amountInput);
+                if (val > 0) onUpdateAmount(item._type, item._idx, val);
                 setEditingAmount(false);
               }}
               onKeyDown={e => {
@@ -200,7 +200,7 @@ export default function TransactionRow({ item, showDate, editMode, savingsGoals,
           <span
             className={`tx-item-amount${editMode && !isCleared ? ' tx-amount--editable' : ''}`}
             style={{ color: amountColor }}
-            onClick={editMode && !isCleared ? () => { setAmountInput(abs.toFixed(2)); setEditingAmount(true); } : undefined}
+            onClick={editMode && !isCleared ? () => { setAmountInput(toMoneyInput(abs)); setEditingAmount(true); } : undefined}
           >
             {formatMoney(isCredit ? abs : -abs, { sign: isCredit })}
           </span>

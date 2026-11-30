@@ -6,15 +6,49 @@ export function getRemainingAmount(item) {
   return Math.max(0, amount - clearings.reduce((sum, clearing) => sum + (clearing.amount || 0), 0));
 }
 
+const SPLIT_KEYS = ['needs', 'wants', 'savings'];
+const toCents = value => Math.round(value * 100);
+
+// Rozdelenie sumy podľa percent na celé centy. Ak percentá dávajú spolu 100, časti dajú presne
+// pôvodnú sumu: cent, ktorý by sa stratil alebo pribudol zaokrúhlením, dostane časť s najväčším zvyškom.
+// Napr. 10,01 € na 50 / 50 % -> 5,01 € + 5,00 € (nie 5,01 + 5,01 = 10,02 €).
+export function splitAmount(amount, splits = {}) {
+  const cents = toCents(Math.abs(amount || 0));
+  const pcts = SPLIT_KEYS.map(k => Number(splits?.[k]) || 0);
+  const raw = pcts.map(p => (cents * p) / 100);
+  const sumPct = pcts.reduce((s, p) => s + p, 0);
+  let parts;
+  if (Math.abs(sumPct - 100) > 0.01) {
+    parts = raw.map(Math.round); // neúplné rozdelenie (appka ho ukáže ako chybu): každá časť zvlášť
+  } else {
+    parts = raw.map(Math.floor);
+    const byRemainder = [0, 1, 2]
+      .filter(i => pcts[i] > 0)
+      .sort((a, b) => (raw[b] - parts[b]) - (raw[a] - parts[a]) || pcts[b] - pcts[a]);
+    let rest = cents - parts.reduce((s, p) => s + p, 0);
+    for (let i = 0; rest > 0 && byRemainder.length; i = (i + 1) % byRemainder.length, rest--) parts[byRemainder[i]] += 1;
+    for (let i = byRemainder.length - 1; rest < 0 && i >= 0; i--) {
+      if (parts[byRemainder[i]] > 0) { parts[byRemainder[i]] -= 1; rest++; }
+    }
+  }
+  return Object.fromEntries(SPLIT_KEYS.map((k, i) => [k, parts[i] / 100]));
+}
+
 export function calcMonthTotals(history, creditHistory) {
-  const catTotals = { needs: 0, wants: 0, savings: 0 };
+  const cents = { needs: 0, wants: 0, savings: 0 };
   history.forEach(item => {
     const abs = getRemainingAmount(item);
-    if (item.category === 'split') { Object.keys(catTotals).forEach(k => { catTotals[k] += (abs * (item.splits[k] || 0)) / 100; }); }
-    else if (item.category in catTotals) { catTotals[item.category] += abs; }
+    if (item.category === 'split') {
+      const parts = splitAmount(abs, item.splits);
+      SPLIT_KEYS.forEach(k => { cents[k] += toCents(parts[k]); });
+    } else if (item.category in cents) {
+      cents[item.category] += toCents(abs);
+    }
   });
-  const totalExpenses = catTotals.needs + catTotals.wants + catTotals.savings;
-  const totalIncome   = creditHistory.reduce((s, i) => s + getRemainingAmount(i), 0);
+  // Súčty sa rátajú v centoch, aby sa pri veľa transakciách nenahromadili chyby desatinných čísel.
+  const catTotals = { needs: cents.needs / 100, wants: cents.wants / 100, savings: cents.savings / 100 };
+  const totalExpenses = (cents.needs + cents.wants + cents.savings) / 100;
+  const totalIncome   = creditHistory.reduce((s, i) => s + toCents(getRemainingAmount(i)), 0) / 100;
   return { totalIncome, totalExpenses, catTotals };
 }
 

@@ -49,3 +49,15 @@ test('po odhlásení a prihlásení iného účtu neukáže dáta predchádzajú
   expect(screen.queryByText('Cieľ účtu A')).toBeNull();
   expect(mockSave).not.toHaveBeenCalled();
 });
+
+test('rozpracované triedenie prežije obnovenie stránky, ale po odhlásení sa z prehliadača zmaže', async () => {
+  mockLoad.mockResolvedValue({ monthsData: {}, savingsGoals: [], customCategories: null, updatedAt: 't1' });
+  const draftKey = 'financna-appka:sorting:a:2026-11';
+  localStorage.setItem(draftKey, JSON.stringify({ version: 1, savedAt: Date.now(), index: 0, debitList: [{ id: 1 }], history: [], creditHistory: [] }));
+  render(<App />);
+  await screen.findByText('Čistý cashflow za rok');
+  expect(localStorage.getItem(draftKey)).not.toBeNull();
+
+  act(() => mockAuthListener('SIGNED_OUT', null));
+  expect(localStorage.getItem(draftKey)).toBeNull();
+});
