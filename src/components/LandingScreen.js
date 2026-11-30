@@ -363,16 +363,16 @@ function VideoSection() {
   return (
     <section className="lp-section">
       <div className="lp-wrap lp-two lp-two--video">
-        <SectionHead title="Pozri si appku za 30 sekúnd.">
-          Od nahratia výpisu po prehľad celého roka. Video má zvuk, tak si zapni reproduktor.
+        <SectionHead title="Pozri si appku za 45 sekúnd.">
+          Nahratie výpisu, triedenie potiahnutím aj cez AI, podkategórie a ciele sporenia. Video má zvuk, tak si zapni reproduktor.
         </SectionHead>
         <div className="lp-video">
-          <video ref={videoRef} src="/landing/financna-appka.mp4" poster="/landing/financna-appka-poster.jpg"
+          <video ref={videoRef} src="/landing/finappka.mp4" poster="/landing/finappka-poster.jpg"
                  preload="none" playsInline controls={playing} onEnded={() => setPlaying(false)} />
           {!playing && (
             <button type="button" className="lp-video-play" onClick={play} aria-label="Prehrať video o appke">
               <span className="lp-video-play-icon"><Play size={24} fill="currentColor" strokeWidth={0} /></span>
-              <span className="lp-video-play-text">Prehrať video (30 s)</span>
+              <span className="lp-video-play-text">Prehrať video (45 s)</span>
             </button>
           )}
         </div>
